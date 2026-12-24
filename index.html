@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام كاشير سريع | Mini POS</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- الشريط العلوي -->
+  <header class="topbar no-print">
+    <div class="brand">
+      <span class="brand-icon">🧾</span>
+      <div>
+        <h1>كاشير برو <small>Mini POS</small></h1>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="openAddProductBtn" class="btn btn-outline">+ منتج جديد</button>
+      <button id="openReportBtn" class="btn btn-primary">📊 تقرير اليوم</button>
+    </div>
+  </header>
+
+  <!-- مساحة العمل الرئيسية -->
+  <main class="pos-layout no-print">
+
+    <!-- القسم الأيمن: المنتجات -->
+    <section class="products-panel">
+      <div class="toolbar">
+        <input type="search" id="searchInput" placeholder="🔍 ابحث باسم المنتج أو الكود..." />
+        <div id="categoryTabs" class="category-tabs"></div>
+      </div>
+
+      <div id="productsGrid" class="products-grid">
+        <!-- تتولد البطاقات تلقائياً -->
+      </div>
+    </section>
+
+    <!-- القسم الأيسر: شاشة الفاتورة -->
+    <aside class="cart-panel">
+      <div class="cart-header">
+        <h2>🛒 الفاتورة الحالية</h2>
+        <button id="clearCartBtn" class="btn-text-danger">مسح الكل</button>
+      </div>
+
+      <div id="cartItems" class="cart-items">
+        <p class="empty-msg">اختر منتجات من القائمة لبدء البيع</p>
+      </div>
+
+      <div class="cart-footer">
+        <div class="field-row">
+          <input type="text" id="customerName" placeholder="اسم العميل (اختياري)" />
+          <input type="tel" id="customerPhone" placeholder="رقم واتساب العميل (اختياري)" />
+        </div>
+
+        <div class="field-row">
+          <select id="paymentMethod">
+            <option value="نقداً (كاش)">💵 نقداً (كاش)</option>
+            <option value="تحويل بنكي / محفظة">📱 تحويل / محفظة</option>
+            <option value="آجل (دين)">📝 آجل (دين)</option>
+          </select>
+          <input type="number" id="discountInput" min="0" placeholder="خصم (ريال)" />
+        </div>
+
+        <div class="totals-box">
+          <div class="row">
+            <span>المجموع الفرعي:</span>
+            <span id="subtotalText">0 ريال</span>
+          </div>
+          <div class="row">
+            <span>الخصم:</span>
+            <span id="discountText">0 ريال</span>
+          </div>
+          <div class="row grand-total">
+            <span>الإجمالي النهائي:</span>
+            <strong id="grandTotalText">0 ريال</strong>
+          </div>
+        </div>
+
+        <button id="checkoutBtn" class="btn btn-success btn-full">
+          ✅ إتمام البيع وإصدار الفاتورة
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- نافذة الفاتورة الجاهزة للطباعة والواتساب -->
+  <div id="receiptModal" class="modal hidden">
+    <div class="modal-content receipt-box">
+      <div id="printableReceipt" class="receipt-paper">
+        <div class="receipt-head">
+          <h3>متجر كاشير برو</h3>
+          <p>فاتورة مبيعات مبسطة</p>
+          <small id="receiptMeta"></small>
+        </div>
+        <hr />
+        <div id="receiptCustomer" class="receipt-customer"></div>
+        <table class="receipt-table">
+          <thead>
+            <tr>
+              <th>الصنف</th>
+              <th>الكمية</th>
+              <th>السعر</th>
+            </tr>
+          </thead>
+          <tbody id="receiptBody"></tbody>
+        </table>
+        <hr />
+        <div id="receiptTotals" class="receipt-totals"></div>
+        <p class="receipt-thanks">شكراً لتعاملكم معنا 💛</p>
+      </div>
+
+      <div class="modal-actions no-print">
+        <button id="printReceiptBtn" class="btn btn-primary">🖨️ طباعة الفاتورة</button>
+        <button id="whatsappReceiptBtn" class="btn btn-success">📲 إرسال واتساب</button>
+        <button id="closeReceiptBtn" class="btn btn-outline">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة منتج جديد -->
+  <div id="addProductModal" class="modal hidden no-print">
+    <div class="modal-content">
+      <h2>➕ إضافة منتج جديد</h2>
+      <form id="addProductForm" class="stack-form">
+        <input type="text" id="newProdName" required placeholder="اسم المنتج (مثلاً: عطر عود فاخر)" />
+        <input type="number" id="newProdPrice" required min="1" placeholder="السعر بالريال" />
+        <select id="newProdCat">
+          <option value="مشروبات">مشروبات</option>
+          <option value="وجبات">وجبات</option>
+          <option value="إكسسوارات">إكسسوارات</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+        <input type="text" id="newProdEmoji" placeholder="إيموجي للمنتج (مثلاً: 🎁 أو ☕)" value="📦" />
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-success">حفظ المنتج</button>
+          <button type="button" id="closeAddProductBtn" class="btn btn-outline">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تقرير المبيعات اليومي -->
+  <div id="reportModal" class="modal hidden no-print">
+    <div class="modal-content report-content">
+      <div class="report-header">
+        <h2>📊 تقرير المبيعات اليومي</h2>
+        <button id="closeReportBtn" class="btn btn-outline">✕</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <small>إجمالي المبيعات</small>
+          <strong id="repTotalSales">0 ريال</strong>
+        </div>
+        <div class="stat-card">
+          <small>عدد الفواتير</small>
+          <strong id="repInvoiceCount">0</strong>
+        </div>
+        <div class="stat-card">
+          <small>متوسط الفاتورة</small>
+          <strong id="repAvgSale">0 ريال</strong>
+        </div>
+      </div>
+
+      <div id="salesHistoryList" class="sales-list"></div>
+
+      <div class="modal-actions">
+        <button id="resetDayBtn" class="btn btn-danger">🗑️ تصفير مبيعات اليوم</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
